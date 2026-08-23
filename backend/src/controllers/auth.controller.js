@@ -8,6 +8,8 @@ const serializeUser = (user) => ({
   fullName: user.fullName,
   email: user.email,
   profilePic: user.profilePic,
+  contacts: user.contacts || [],
+  blockedUsers: user.blockedUsers || [],
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 });
@@ -46,6 +48,8 @@ export const signup = async (req, res) => {
         fullName: newUser.fullName,
         email: newUser.email,
         profilePic: newUser.profilePic,
+        contacts: newUser.contacts,
+        blockedUsers: newUser.blockedUsers,
         createdAt: newUser.createdAt,
         updatedAt: newUser.updatedAt,
       });

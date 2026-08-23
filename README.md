@@ -137,6 +137,24 @@ kubectl rollout restart deployment/backend -n chat-app
 kubectl rollout status deployment/backend -n chat-app
 ```
 
+## One-Command Build, Push, and Rollout
+
+Use this script to build backend/frontend images, push them, update deployment image tags, and wait for rollout:
+
+```bash
+./kubenet/build_push_rollout.sh --tag v1.0.0
+```
+
+Optional flags:
+
+```bash
+# custom namespace and docker user
+./kubenet/build_push_rollout.sh --tag social-privacy --namespace chat-app --docker-user amarjeetkumart
+
+# also update kubenet deployment YAML image tags and apply them
+./kubenet/build_push_rollout.sh --tag social-privacy --apply-manifests
+```
+
 ## Common Issues
 
 - `apiVersion not set`
