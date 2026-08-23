@@ -35,7 +35,25 @@ spec:
         - name: MONGODB_URI
           value: "mongodb://admin:password@mongodb:27017/chatdb?authSource=admin"
         - name: JWT_SECRET
-          value: "your-secret-key-change-this-in-production"
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: JWT_SECRET
+        - name: CLOUDINARY_CLOUD_NAME
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: CLOUDINARY_CLOUD_NAME
+        - name: CLOUDINARY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: CLOUDINARY_API_KEY
+        - name: CLOUDINARY_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: CLOUDINARY_API_SECRET
         resources:
           requests:
             memory: "256Mi"

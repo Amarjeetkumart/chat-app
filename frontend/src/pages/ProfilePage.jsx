@@ -5,6 +5,10 @@ import { Camera, Mail, User } from "lucide-react";
 const ProfilePage = () => {
   const { authUser, isUpdatingProfile, updateProfile } = useAuthStore();
   const [selectedImg, setSelectedImg] = useState(null);
+  const [fullName, setFullName] = useState(authUser?.fullName || "");
+  const memberSince = authUser?.createdAt
+    ? new Date(authUser.createdAt).toLocaleDateString()
+    : "Not available";
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -19,6 +23,13 @@ const ProfilePage = () => {
       setSelectedImg(base64Image);
       await updateProfile({ profilePic: base64Image });
     };
+  };
+
+  const handleNameUpdate = async (e) => {
+    e.preventDefault();
+    const trimmedName = fullName.trim();
+    if (!trimmedName || trimmedName === authUser?.fullName) return;
+    await updateProfile({ fullName: trimmedName });
   };
 
   return (
@@ -37,6 +48,10 @@ const ProfilePage = () => {
               <img
                 src={selectedImg || authUser.profilePic || "/avatar.png"}
                 alt="Profile"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/avatar.png";
+                }}
                 className="size-32 rounded-full object-cover border-4 "
               />
               <label
@@ -65,13 +80,28 @@ const ProfilePage = () => {
             </p>
           </div>
 
-          <div className="space-y-6">
+          <form className="space-y-6" onSubmit={handleNameUpdate}>
             <div className="space-y-1.5">
               <div className="text-sm text-zinc-400 flex items-center gap-2">
                 <User className="w-4 h-4" />
                 Full Name
               </div>
-              <p className="px-4 py-2.5 bg-base-200 rounded-lg border">{authUser?.fullName}</p>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full px-4 py-2.5 bg-base-200 rounded-lg border"
+                disabled={isUpdatingProfile}
+              />
+              <button
+                type="submit"
+                className="btn btn-sm"
+                disabled={
+                  isUpdatingProfile || !fullName.trim() || fullName.trim() === authUser?.fullName
+                }
+              >
+                {isUpdatingProfile ? "Saving..." : "Save Name"}
+              </button>
             </div>
 
             <div className="space-y-1.5">
@@ -81,14 +111,14 @@ const ProfilePage = () => {
               </div>
               <p className="px-4 py-2.5 bg-base-200 rounded-lg border">{authUser?.email}</p>
             </div>
-          </div>
+          </form>
 
           <div className="mt-6 bg-base-300 rounded-xl p-6">
             <h2 className="text-lg font-medium  mb-4">Account Information</h2>
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between py-2 border-b border-zinc-700">
                 <span>Member Since</span>
-                <span>{authUser.createdAt?.split("T")[0]}</span>
+                <span>{memberSince}</span>
               </div>
               <div className="flex items-center justify-between py-2">
                 <span>Account Status</span>

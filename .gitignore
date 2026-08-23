@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
+# Local Kubernetes secrets (contains real credentials)
+kubenet/backend-secret.yml
+
+.env
+.env.local

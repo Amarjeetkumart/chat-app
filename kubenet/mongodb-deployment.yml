@@ -40,7 +40,7 @@ spec:
             cpu: "500m"
         volumeMounts:
         - name: mongodb-storage
-          mountPath: /data/mongodb
+          mountPath: /data/db
       volumes:
       - name: mongodb-storage
         persistentVolumeClaim:

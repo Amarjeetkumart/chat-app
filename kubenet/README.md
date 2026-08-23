@@ -10,6 +10,7 @@ This directory contains Kubernetes manifests for deploying the chat app on Minik
 - mongodb-deployment.yml: MongoDB deployment.
 - mongodb-service.yml: ClusterIP service for MongoDB.
 - backend-deployment.yml: Backend API deployment.
+- backend-secret.example.yml: Example secret manifest for backend credentials.
 - backend-service.yml: ClusterIP service for backend.
 - frontend-deployment.yml: Frontend deployment (Nginx container).
 - frontend-service.yml: ClusterIP service for frontend.
@@ -31,12 +32,23 @@ npm run k8s:cleanup-legacy
 
 The command above is a one-time migration step for older resource names.
 
+Create backend secrets first (copy and fill your real values):
+
+```bash
+cp kubenet/backend-secret.example.yml kubenet/backend-secret.yml
+# edit kubenet/backend-secret.yml and set JWT + Cloudinary values
+kubectl apply -f kubenet/backend-secret.yml
+```
+
+Note: If you change JWT_SECRET for an existing deployment, existing browser sessions become invalid. Log out and log in again (or clear site cookies) after applying the new secret.
+
 ```bash
 kubectl apply -f kubenet/namespace.yml
 kubectl apply -f kubenet/mongodb-pv.yml
 kubectl apply -f kubenet/mongodb-pvc.yml
 kubectl apply -f kubenet/mongodb-deployment.yml
 kubectl apply -f kubenet/mongodb-service.yml
+kubectl apply -f kubenet/backend-secret.yml
 kubectl apply -f kubenet/backend-deployment.yml
 kubectl apply -f kubenet/backend-service.yml
 kubectl apply -f kubenet/frontend-deployment.yml
@@ -97,5 +109,6 @@ kubectl delete -f kubenet/mongodb-service.yml --ignore-not-found
 kubectl delete -f kubenet/mongodb-deployment.yml --ignore-not-found
 kubectl delete -f kubenet/mongodb-pvc.yml --ignore-not-found
 kubectl delete -f kubenet/mongodb-pv.yml --ignore-not-found
+kubectl delete -f kubenet/backend-secret.yml --ignore-not-found
 kubectl delete -f kubenet/namespace.yml --ignore-not-found
 ```

@@ -93,29 +93,43 @@ export const logout = (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { profilePic } = req.body;
+    const { profilePic, fullName } = req.body;
     const userId = req.user._id;
 
-    if (!profilePic) {
-      return res.status(400).json({ message: "Profile pic is required" });
+    if (!profilePic && !fullName) {
+      return res.status(400).json({ message: "At least one field is required" });
     }
 
-    if (
-      !process.env.CLOUDINARY_CLOUD_NAME ||
-      !process.env.CLOUDINARY_API_KEY ||
-      !process.env.CLOUDINARY_API_SECRET
-    ) {
-      return res.status(500).json({
-        message: "Cloudinary is not configured on the server",
-      });
+    const updateData = {};
+
+    if (fullName) {
+      const trimmedName = fullName.trim();
+      if (trimmedName.length < 2) {
+        return res.status(400).json({ message: "Full name must be at least 2 characters" });
+      }
+      updateData.fullName = trimmedName;
     }
 
-    const uploadResponse = await cloudinary.uploader.upload(profilePic);
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { profilePic: uploadResponse.secure_url },
-      { new: true }
-    );
+    if (profilePic) {
+      const hasCloudinaryConfig =
+        process.env.CLOUDINARY_CLOUD_NAME &&
+        process.env.CLOUDINARY_API_KEY &&
+        process.env.CLOUDINARY_API_SECRET;
+
+      if (hasCloudinaryConfig) {
+        try {
+          const uploadResponse = await cloudinary.uploader.upload(profilePic);
+          updateData.profilePic = uploadResponse.secure_url;
+        } catch (uploadError) {
+          console.log("Cloudinary upload failed, falling back to provided image value:", uploadError);
+          updateData.profilePic = profilePic;
+        }
+      } else {
+        updateData.profilePic = profilePic;
+      }
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(userId, updateData, { new: true });
 
     res.status(200).json(serializeUser(updatedUser));
   } catch (error) {

@@ -121,6 +121,22 @@ kubectl logs deployment/backend -n chat-app
 kubectl logs deployment/frontend -n chat-app
 ```
 
+## Update Backend Image
+
+Use these commands to rebuild and update the backend image for feature updates:
+
+```bash
+# Rebuild backend image
+docker build -t <docker-username>/chatapp-backend:latest ./backend
+
+# Push to registry (if using Docker Hub)
+docker push <docker-username>/chatapp-backend:latest
+
+# Restart backend pods to pull new image
+kubectl rollout restart deployment/backend -n chat-app
+kubectl rollout status deployment/backend -n chat-app
+```
+
 ## Common Issues
 
 - `apiVersion not set`
